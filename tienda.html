@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda Yenoman</title>
+    <style>
+        body { background: #0b0b0e; color: #f5f5f7; font-family: sans-serif; margin: 0; padding: 15px; }
+        header { text-align: center; margin-bottom: 20px; padding: 15px; background: linear-gradient(135deg, #7928ca, #ff0080); border-radius: 12px; }
+        header h1 { margin: 0; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 2px; }
+        .gamer-tag { display: inline-block; background: rgba(0,0,0,0.5); padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; border: 1px solid #ff0080; margin-top: 5px; color: #03dac6; }
+
+        .auth-container { background: #15151e; max-width: 1100px; margin: 0 auto 25px auto; padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; gap: 15px; font-size: 0.85rem; }
+        .auth-forms-wrapper { display: flex; align-items: center; gap: 15px; width: 100%; justify-content: center; }
+        .auth-toggle { display: flex; gap: 5px; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 10px; }
+        .auth-toggle button { background: none; border: none; color: #a0a0aa; font-size: 0.75rem; cursor: pointer; padding: 2px 6px; font-weight: bold; text-transform: uppercase; }
+        .auth-toggle button.active { color: #ff0080; border-bottom: 2px solid #ff0080; }
+        .auth-box { display: none; align-items: center; gap: 10px; }
+        .auth-box.active { display: flex; }
+        .form-inline { display: flex; align-items: center; gap: 8px; }
+        .form-inline input { background: #0b0b0e; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; padding: 4px 8px; font-size: 0.8rem; width: 130px; }
+        .btn-inline { background: linear-gradient(135deg, #7928ca, #ff0080); color: white; border: none; padding: 5px 12px; font-size: 0.8rem; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        
+        #user-welcome { display: none; color: #00df89; font-weight: bold; font-size: 0.85rem; width: 100%; text-align: center; }
+        #btn-logout { background: #ff0080; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; margin-left: 8px; font-weight: bold; font-size: 0.75rem; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; max-width: 1100px; margin: 0 auto; }
+        .card { background: #15151e; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.03); }
+        
+        /* CUADRADOS DE COLORES SEGUROS COMO ANTES */
+        .cover-container { width: 100%; height: 240px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; text-align: center; padding: 0 10px; box-sizing: border-box; text-transform: uppercase; }
+        .cover-zelda { background: linear-gradient(135deg, #134e5e, #71b280); color: #00ff89; }
+        .cover-elden { background: linear-gradient(135deg, #2c3e50, #000000); color: #ffb703; }
+        .cover-cyber { background: linear-gradient(135deg, #f12711, #f5af19); color: #00f0ff; }
+
+        .card-content { padding: 15px; }
+        .category { display: inline-block; background: linear-gradient(135deg, #7928ca, #ff0080); color: #fff; font-size: 0.65rem; font-weight: bold; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+        .card h3 { margin: 10px 0 5px 0; font-size: 1.1rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 10px; }
+        .price { font-size: 1.3rem; font-weight: 800; color: #00df89; }
+        .stock { font-size: 0.75rem; color: #9ca3af; }
+    </style>
+</head>
+<body>
+    <header><h1>🎮 Tienda Yenoman 🕹️</h1><span class="gamer-tag">⚡ SUPER GAMER FIGHT ⚡</span></header>
+    
+    <div class="auth-container">
+        <div id="user-welcome">Hola, <span id="username-display"></span> 👋 <button id="btn-logout" onclick="logout()">Salir de la cuenta</button></div>
+        <div id="auth-forms" class="auth-forms-wrapper">
+            <div class="auth-toggle">
+                <button id="tab-login" class="active" onclick="switchTab('login')">Ingresar</button>
+                <button id="tab-register" onclick="switchTab('register')">Registrarse</button>
+            </div>
+            <div id="box-login" class="auth-box active">
+                <div class="form-inline">
+                    <input type="email" id="login-email" placeholder="Correo electrónico">
+                    <input type="password" id="login-pass" placeholder="Contraseña">
+                    <button class="btn-inline" onclick="login()">Entrar</button>
+                </div>
+            </div>
+            <div id="box-register" class="auth-box">
+                <div class="form-inline">
+                    <input type="text" id="reg-name" placeholder="Tu nombre">
+                    <input type="email" id="reg-email" placeholder="Correo electrónico">
+                    <input type="password" id="reg-pass" placeholder="Contraseña">
+                    <button class="btn-inline" onclick="registrar()">Crear Cuenta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <main class="grid" id="juegos-container"><h3>Cargando catálogo...</h3></main>
+
+    <script>
+        function switchTab(type) {
+            document.querySelectorAll('.auth-box').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.auth-toggle button').forEach(b => b.classList.remove('active'));
+            if(type === 'login') { document.getElementById('box-login').classList.add('active'); document.getElementById('tab-login').classList.add('active'); } 
+            else { document.getElementById('box-register').classList.add('active'); document.getElementById('tab-register').classList.add('active'); }
+        }
+        async function registrar() {
+            const nombre = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-pass').value;
+            const res = await fetch('/api/auth/registrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, email, password }) });
+            if(res.ok) { alert('¡Cuenta creada! Ya puedes iniciar sesión.'); switchTab('login'); } else { const d = await res.json(); alert('Error: ' + d.error); }
+        }
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-pass').value;
+            const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+            const data = await res.json();
+            if(res.ok) { localStorage.setItem('token', data.token); localStorage.setItem('user', email); verificarSesion(); } else { alert('Error: ' + data.error); }
+        }
+        function verificarSesion() {
+            const user = localStorage.getItem('user');
+            if(user) { document.getElementById('auth-forms').style.display = 'none'; document.getElementById('user-welcome').style.display = 'block'; document.getElementById('username-display').innerText = user; }
+        }
+        function logout() { localStorage.clear(); document.getElementById('auth-forms').style.display = 'flex'; document.getElementById('user-welcome').style.display = 'none'; }
+        
+        function obtenerClaseImagen(titulo) {
+            if(titulo.includes('Zelda')) return 'cover-zelda';
+            if(titulo.includes('Elden')) return 'cover-elden';
+            return 'cover-cyber';
+        }
+
+        async function cargarCatalogo() {
+            const res = await fetch('/api/videojuegos/data');
+            const info = await res.json();
+            if(!info.datos || info.datos.length === 0) {
+                document.getElementById('juegos-container').innerHTML = "<h3>Lista vacía. Ejecuta el Seed en Thunder Client.</h3>";
+                return;
+            }
+            const html = info.datos.map(juego => `
+                <div class="card">
+                    <div class="cover-container ${obtenerClaseImagen(juego.titulo)}">
+                        <span>Videojuego</span>
+                    </div>
+                    <div class="card-content">
+                        <span class="category">${juego.categoria}</span>
+                        <h3>${juego.titulo}</h3>
+                        <div class="card-footer">
+                            <span class="price">$${juego.precio.toLocaleString('es-CL')}</span>
+                            <span class="stock">Stock: ${juego.stock}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('juegos-container').innerHTML = html;
+        }
+        verificarSesion();
+        cargarCatalogo();
+    </script>
+</body>
+</html>
